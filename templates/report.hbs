@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEO Audit Report — {{hostname}}</title>
+<style>
+  /* System font stack — no external requests needed */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 13px; color: #1a1a2e; background: #fff; line-height: 1.5; }
+
+  /* ── Page breaks ── */
+  .page-break { page-break-before: always; }
+  .no-break { page-break-inside: avoid; }
+
+  /* ── Cover page ── */
+  .cover { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: #fff; text-align: center; padding: 40px; }
+  .cover-brand { font-size: 14px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; opacity: 0.7; margin-bottom: 48px; }
+  .cover-gauge { margin: 32px 0; }
+  .cover-gauge circle { fill: none; }
+  .gauge-bg { stroke: rgba(255,255,255,0.15); stroke-width: 10; }
+  .gauge-fill { stroke-width: 10; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 60px 60px; transition: stroke-dashoffset 0.3s; }
+  .gauge-score { fill: #fff; font-size: 28px; font-weight: 700; dominant-baseline: central; text-anchor: middle; }
+  .gauge-label { fill: rgba(255,255,255,0.6); font-size: 10px; dominant-baseline: central; text-anchor: middle; }
+  .cover-title { font-size: 28px; font-weight: 700; margin: 16px 0 8px; }
+  .cover-url { font-size: 15px; opacity: 0.8; word-break: break-all; max-width: 600px; background: rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 6px; margin: 8px 0; }
+  .cover-date { font-size: 12px; opacity: 0.5; margin-top: 8px; }
+  .score-badge { display: inline-block; padding: 6px 18px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-top: 12px; }
+
+  /* ── Section headers ── */
+  .section { padding: 32px 40px; }
+  .section-header { border-left: 4px solid #0f3460; padding-left: 12px; margin-bottom: 24px; }
+  .section-header h2 { font-size: 20px; font-weight: 700; color: #1a1a2e; }
+  .section-header p { font-size: 12px; color: #666; margin-top: 2px; }
+
+  /* ── Summary page ── */
+  .summary-text { background: #f8fafc; border-left: 4px solid #0f3460; padding: 16px 20px; border-radius: 0 8px 8px 0; margin-bottom: 28px; font-size: 14px; line-height: 1.7; color: #334155; }
+  .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 28px; }
+  .category-card { background: #f8fafc; border-radius: 8px; padding: 14px 16px; }
+  .category-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .category-name { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #475569; }
+  .category-score-num { font-size: 18px; font-weight: 700; }
+  .score-bar-bg { height: 6px; background: #e2e8f0; border-radius: 3px; }
+  .score-bar-fill { height: 6px; border-radius: 3px; }
+
+  .quick-wins { margin-bottom: 28px; }
+  .quick-wins h3 { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: #1a1a2e; }
+  .quick-win-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; font-size: 13px; color: #334155; }
+  .quick-win-icon { color: #22c55e; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+  .positives { margin-bottom: 28px; }
+  .positives h3 { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: #1a1a2e; }
+  .positive-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; font-size: 13px; color: #334155; }
+  .positive-icon { color: #0f3460; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── Category detail pages ── */
+  .checks-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .checks-table th { background: #f1f5f9; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; padding: 10px 12px; text-align: left; }
+  .checks-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; font-size: 12px; }
+  .checks-table tr:last-child td { border-bottom: none; }
+  .checks-table tr:hover td { background: #fafafa; }
+  .status-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .status-pass { background: #dcfce7; color: #166534; }
+  .status-warn { background: #fef9c3; color: #854d0e; }
+  .status-fail { background: #fee2e2; color: #991b1b; }
+  .check-label { font-weight: 500; color: #1e293b; }
+  .check-value { color: #64748b; font-size: 11px; }
+  .check-details { color: #94a3b8; font-size: 11px; }
+
+  /* ── Recommendations ── */
+  .rec-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 16px; page-break-inside: avoid; }
+  .rec-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .priority-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .priority-critical { background: #fee2e2; color: #991b1b; }
+  .priority-high { background: #ffedd5; color: #9a3412; }
+  .priority-medium { background: #fef9c3; color: #854d0e; }
+  .priority-low { background: #dcfce7; color: #166534; }
+  .effort-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; background: #f1f5f9; color: #475569; margin-left: auto; }
+  .rec-title { font-size: 15px; font-weight: 700; color: #1a1a2e; }
+  .rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .rec-field label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; display: block; margin-bottom: 3px; }
+  .rec-field p { font-size: 12px; color: #334155; line-height: 1.5; }
+  .rec-impact { grid-column: 1 / -1; }
+
+  /* ── Footer ── */
+  .report-footer { text-align: center; padding: 24px; border-top: 1px solid #f1f5f9; color: #94a3b8; font-size: 11px; }
+
+  /* ── Score colors ── */
+  .score-green { color: #16a34a; }
+  .score-orange { color: #d97706; }
+  .score-red { color: #dc2626; }
+  .bar-green { background: #22c55e; }
+  .bar-orange { background: #f59e0b; }
+  .bar-red { background: #ef4444; }
+
+  @media print {
+    body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .cover { page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════ COVER PAGE -->
+<div class="cover">
+  <div class="cover-brand">SEO Audit Report</div>
+
+  <svg class="cover-gauge" width="120" height="120" viewBox="0 0 120 120">
+    <circle class="gauge-bg" cx="60" cy="60" r="54" />
+    <circle class="gauge-fill" cx="60" cy="60" r="54"
+      stroke="{{scoreColor}}"
+      stroke-dasharray="{{circumference}}"
+      stroke-dashoffset="{{scoreOffset}}" />
+    <text class="gauge-score" x="60" y="56">{{score}}</text>
+    <text class="gauge-label" x="60" y="72">/ 100</text>
+  </svg>
+
+  <div class="cover-title">SEO Health Report</div>
+  <div class="cover-url">{{url}}</div>
+  <div class="cover-date">Generated on {{generatedAt}}</div>
+  <div class="score-badge" style="background:{{scoreColor}}20; color:{{scoreColor}}; border: 1px solid {{scoreColor}}40;">
+    {{scoreLabel}}
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ EXECUTIVE SUMMARY -->
+<div class="section page-break">
+  <div class="section-header">
+    <h2>Executive Summary</h2>
+    <p>Overview of your site's SEO health and key findings</p>
+  </div>
+
+  <div class="summary-text">{{ai.summary}}</div>
+
+  <!-- Category score breakdown -->
+  <div class="category-grid">
+    {{#each categoryScores}}
+    <div class="category-card no-break">
+      <div class="category-card-header">
+        <span class="category-name">{{this.label}}</span>
+        <span class="category-score-num {{this.colorClass}}">{{this.score}}</span>
+      </div>
+      <div class="score-bar-bg">
+        <div class="score-bar-fill {{this.barClass}}" style="width: {{this.score}}%"></div>
+      </div>
+    </div>
+    {{/each}}
+  </div>
+
+  <!-- Quick wins -->
+  {{#if ai.quickWins}}
+  <div class="quick-wins no-break">
+    <h3>⚡ Quick Wins</h3>
+    {{#each ai.quickWins}}
+    <div class="quick-win-item">
+      <span class="quick-win-icon">→</span>
+      <span>{{this}}</span>
+    </div>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  <!-- Positives -->
+  {{#if ai.positives}}
+  <div class="positives no-break">
+    <h3>✓ What's Working</h3>
+    {{#each ai.positives}}
+    <div class="positive-item">
+      <span class="positive-icon">✓</span>
+      <span>{{this}}</span>
+    </div>
+    {{/each}}
+  </div>
+  {{/if}}
+</div>
+
+<!-- ══════════════════════════════════════════════════════ CATEGORY DETAILS -->
+
+<!-- Meta & On-Page -->
+<div class="section page-break">
+  <div class="section-header">
+    <h2>Meta &amp; On-Page — {{categories.meta.score}}/100</h2>
+    <p>Title tags, meta descriptions, Open Graph, and page metadata</p>
+  </div>
+  <table class="checks-table">
+    <thead><tr><th>Check</th><th>Status</th><th>Value</th><th>Details</th></tr></thead>
+    <tbody>
+      {{#each categories.meta.checks}}
+      <tr class="no-break">
+        <td class="check-label">{{this.label}}</td>
+        <td><span class="status-badge status-{{this.status}}">{{this.status}}</span></td>
+        <td class="check-value">{{this.value}}</td>
+        <td class="check-details">{{this.details}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>
+
+<!-- Headings & Content -->
+<div class="section page-break">
+  <div class="section-header">
+    <h2>Headings &amp; Content — {{categories.headings.score}}/100</h2>
+    <p>Heading structure, content depth, and hierarchy</p>
+  </div>
+  <table class="checks-table">
+    <thead><tr><th>Check</th><th>Status</th><th>Value</th><th>Details</th></tr></thead>
+    <tbody>
+      {{#each categories.headings.checks}}
+      <tr class="no-break">
+        <td class="check-label">{{this.label}}</td>
+        <td><span class="status-badge status-{{this.status}}">{{this.status}}</span></td>
+        <td class="check-value">{{this.value}}</td>
+        <td class="check-details">{{this.details}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>
+
+<!-- Performance -->
+<div class="section page-break">
+  <div class="section-header">
+    <h2>Performance — {{categories.performance.score}}/100</h2>
+    <p>Core Web Vitals, load time, page size, and resource count</p>
+  </div>
+  <table class="checks-table">
+    <thead><tr><th>Check</th><th>Status</th><th>Value</th><th>Details</th></tr></thead>
+    <tbody>
+      {{#each categories.performance.checks}}
+      <tr class="no-break">
+        <td class="check-label">{{this.label}}</td>
+        <td><span class="status-badge status-{{this.status}}">{{this.status}}</span></td>
+        <td class="check-value">{{this.value}}</td>
+        <td class="check-details">{{this.details}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>
+
+<!-- Security -->
+<div class="section page-break">
+  <div class="section-header">
+    <h2>Security — {{categories.security.score}}/100</h2>
+    <p>HTTPS, mixed content, security headers, robots.txt, and sitemap</p>
+  </div>
+  <table class="checks-table">
+    <thead><tr><th>Check</th><th>Status</th><th>Value</th><th>Details</th></tr></thead>
+    <tbody>
+      {{#each categories.security.checks}}
+      <tr class="no-break">
+        <td class="check-label">{{this.label}}</td>
+        <td><span class="status-badge status-{{this.status}}">{{this.status}}</span></td>
+        <td class="check-value">{{this.value}}</td>
+        <td class="check-details">{{this.details}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>
+
+<!-- Images -->
+<div class="section page-break">
+  <div class="section-header">
+    <h2>Images — {{categories.images.score}}/100</h2>
+    <p>Alt text coverage, image formats, and lazy loading</p>
+  </div>
+  <table class="checks-table">
+    <thead><tr><th>Check</th><th>Status</th><th>Value</th><th>Details</th></tr></thead>
+    <tbody>
+      {{#each categories.images.checks}}
+      <tr class="no-break">
+        <td class="check-label">{{this.label}}</td>
+        <td><span class="status-badge status-{{this.status}}">{{this.status}}</span></td>
+        <td class="check-value">{{this.value}}</td>
+        <td class="check-details">{{this.details}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>
+
+<!-- Links -->
+<div class="section page-break">
+  <div class="section-header">
+    <h2>Links — {{categories.links.score}}/100</h2>
+    <p>Broken link detection across same-domain URLs</p>
+  </div>
+  <table class="checks-table">
+    <thead><tr><th>Check</th><th>Status</th><th>Value</th><th>Details</th></tr></thead>
+    <tbody>
+      {{#each categories.links.checks}}
+      <tr class="no-break">
+        <td class="check-label">{{this.label}}</td>
+        <td><span class="status-badge status-{{this.status}}">{{this.status}}</span></td>
+        <td class="check-value">{{this.value}}</td>
+        <td class="check-details">{{this.details}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ RECOMMENDATIONS -->
+<div class="section page-break">
+  <div class="section-header">
+    <h2>Recommendations</h2>
+    <p>Prioritized action items to improve your SEO score</p>
+  </div>
+
+  {{#each ai.recommendations}}
+  <div class="rec-card">
+    <div class="rec-card-header">
+      <span class="priority-badge priority-{{this.priority}}">{{this.priority}}</span>
+      <span class="rec-title">{{this.title}}</span>
+      <span class="effort-badge">{{this.effort}} effort</span>
+    </div>
+    <div class="rec-grid">
+      <div class="rec-field">
+        <label>Problem</label>
+        <p>{{this.problem}}</p>
+      </div>
+      <div class="rec-field">
+        <label>Action</label>
+        <p>{{this.action}}</p>
+      </div>
+      <div class="rec-field rec-impact">
+        <label>Expected Impact</label>
+        <p>{{this.impact}}</p>
+      </div>
+    </div>
+  </div>
+  {{/each}}
+</div>
+
+<!-- ══════════════════════════════════════════════════════ FOOTER -->
+<div class="report-footer">
+  <p>SEO Audit Report for <strong>{{url}}</strong> · Score: <strong>{{score}}/100</strong> · Generated {{generatedAt}}</p>
+  <p style="margin-top:4px">Want monthly monitoring with alerts? Upgrade to our $19/month plan at <strong>{{baseUrl}}</strong></p>
+</div>
+
+</body>
+</html>

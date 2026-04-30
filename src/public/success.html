@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEO Audit — Processing Your Report</title>
+  <style>
+    :root {
+      --navy: #1a1a2e;
+      --blue: #0f3460;
+      --green: #16a34a;
+      --orange: #d97706;
+      --red: #dc2626;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-400: #94a3b8;
+      --gray-600: #475569;
+      --gray-800: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: var(--gray-50); color: var(--gray-800); min-height: 100vh; display: flex; flex-direction: column; }
+
+    nav { background: var(--navy); padding: 16px 24px; }
+    .nav-brand { color: #fff; font-weight: 700; font-size: 16px; }
+    .nav-brand span { color: #e94560; }
+
+    .main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 24px; }
+
+    .status-card { background: #fff; border-radius: 16px; padding: 48px 40px; max-width: 520px; width: 100%; box-shadow: 0 4px 24px rgba(0,0,0,0.08); text-align: center; }
+
+    /* Progress bar */
+    .progress-wrap { background: var(--gray-100); border-radius: 8px; height: 8px; margin: 28px 0 12px; overflow: hidden; }
+    .progress-bar { height: 100%; border-radius: 8px; background: var(--blue); transition: width 0.8s ease; width: 0%; }
+    .progress-label { font-size: 13px; color: var(--gray-400); text-align: right; margin-bottom: 32px; }
+
+    /* Status icon */
+    .status-icon { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 20px; }
+    .icon-processing { background: #eff6ff; animation: pulse 1.5s ease-in-out infinite; }
+    .icon-complete { background: #dcfce7; }
+    .icon-failed { background: #fee2e2; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+    .status-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+    .status-message { color: var(--gray-600); font-size: 15px; line-height: 1.6; margin-bottom: 8px; }
+
+    /* Steps list */
+    .steps { text-align: left; margin: 24px 0; }
+    .step { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--gray-100); font-size: 14px; }
+    .step:last-child { border-bottom: none; }
+    .step-dot { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+    .step-dot.done { background: #dcfce7; color: #166534; }
+    .step-dot.active { background: #dbeafe; color: #1e40af; animation: pulse 1s ease-in-out infinite; }
+    .step-dot.pending { background: var(--gray-100); color: var(--gray-400); }
+    .step-text { flex: 1; }
+    .step-text.done { color: var(--gray-600); }
+    .step-text.active { color: var(--gray-800); font-weight: 600; }
+    .step-text.pending { color: var(--gray-400); }
+
+    /* Complete state */
+    .score-display { background: var(--navy); color: #fff; border-radius: 12px; padding: 24px; margin: 20px 0; }
+    .score-display .score-num { font-size: 56px; font-weight: 800; line-height: 1; }
+    .score-display .score-total { font-size: 24px; color: rgba(255,255,255,0.5); }
+    .score-display .score-label { font-size: 14px; opacity: 0.7; margin-top: 4px; }
+
+    .btn-home { display: inline-block; background: var(--navy); color: #fff; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px; margin-top: 16px; transition: opacity 0.2s; }
+    .btn-home:hover { opacity: 0.85; }
+
+    /* Error state */
+    .error-box { background: #fee2e2; border: 1px solid #fca5a5; border-radius: 8px; padding: 16px 20px; color: #991b1b; font-size: 14px; margin: 16px 0; }
+
+    footer { background: var(--navy); color: rgba(255,255,255,0.5); text-align: center; padding: 16px; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">SEO<span>Audit</span></div>
+</nav>
+
+<div class="main">
+  <div class="status-card" id="status-card">
+    <div class="status-icon icon-processing" id="status-icon">⚙️</div>
+    <div class="status-title" id="status-title">Processing Your Report</div>
+    <div class="status-message" id="status-message">Please wait while we audit your site. This takes about 2 minutes.</div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div class="progress-label" id="progress-label">0%</div>
+
+    <div class="steps" id="steps-list">
+      <div class="step" id="step-crawling">
+        <div class="step-dot pending" id="dot-crawling">1</div>
+        <div class="step-text pending" id="text-crawling">Crawling your website</div>
+      </div>
+      <div class="step" id="step-analyzing">
+        <div class="step-dot pending" id="dot-analyzing">2</div>
+        <div class="step-text pending" id="text-analyzing">Analyzing with AI</div>
+      </div>
+      <div class="step" id="step-generating">
+        <div class="step-dot pending" id="dot-generating">3</div>
+        <div class="step-text pending" id="text-generating">Generating PDF report</div>
+      </div>
+      <div class="step" id="step-sending">
+        <div class="step-dot pending" id="dot-sending">4</div>
+        <div class="step-text pending" id="text-sending">Sending to your inbox</div>
+      </div>
+    </div>
+
+    <p style="font-size:12px;color:var(--gray-400);">Keep this page open. You'll also receive an email when the report is ready.</p>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 SEO Audit · Questions? <a href="mailto:support@seoaudit.app" style="color:rgba(255,255,255,0.7);">support@seoaudit.app</a></p>
+</footer>
+
+<script>
+  const auditId = new URLSearchParams(location.search).get('id') || sessionStorage.getItem('auditId');
+
+  if (!auditId) {
+    document.getElementById('status-title').textContent = 'No audit ID found';
+    document.getElementById('status-message').textContent = 'Please return to the home page and try again.';
+    document.getElementById('status-icon').textContent = '❓';
+  }
+
+  const STEPS = ['crawling', 'analyzing', 'generating', 'sending', 'complete'];
+  const STEP_LABELS = {
+    pending: 'Waiting to start...',
+    crawling: 'Crawling your website',
+    analyzing: 'Analyzing with AI',
+    generating: 'Generating PDF report',
+    sending: 'Sending to your inbox',
+    complete: 'Report delivered!',
+    failed: 'Processing failed',
+  };
+
+  function setStepState(stepId, state) {
+    const dot = document.getElementById('dot-' + stepId);
+    const text = document.getElementById('text-' + stepId);
+    if (!dot || !text) return;
+    dot.className = 'step-dot ' + state;
+    text.className = 'step-text ' + state;
+    if (state === 'done') dot.textContent = '✓';
+  }
+
+  function updateUI(data) {
+    const { status, progress, score, url } = data;
+
+    // Progress bar
+    const pct = progress || 0;
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('progress-label').textContent = pct + '%';
+
+    // Step states
+    const stepOrder = ['crawling', 'analyzing', 'generating', 'sending'];
+    const currentIdx = stepOrder.indexOf(status);
+
+    stepOrder.forEach((step, i) => {
+      if (i < currentIdx) setStepState(step, 'done');
+      else if (i === currentIdx) setStepState(step, 'active');
+      else setStepState(step, 'pending');
+    });
+
+    if (status === 'complete') {
+      stepOrder.forEach(s => setStepState(s, 'done'));
+    }
+
+    // Status messages
+    const messages = {
+      pending: 'Your audit is queued and will start shortly.',
+      crawling: 'Scanning your pages, checking links, and measuring performance...',
+      analyzing: 'Our AI is reviewing findings and writing recommendations...',
+      generating: 'Building your professional PDF report...',
+      sending: 'Sending the report to your inbox...',
+      complete: 'Your full SEO report has been sent to your email.',
+      failed: 'We encountered an issue processing your audit.',
+    };
+
+    document.getElementById('status-message').textContent = messages[status] || '';
+
+    if (status === 'complete') {
+      document.getElementById('status-icon').className = 'status-icon icon-complete';
+      document.getElementById('status-icon').textContent = '✅';
+      document.getElementById('status-title').textContent = 'Report Delivered!';
+      document.getElementById('steps-list').style.display = 'none';
+      document.getElementById('progress-wrap') && (document.getElementById('progress-wrap').style.display = 'none');
+      document.getElementById('progress-label').style.display = 'none';
+
+      // Show score
+      const scoreColor = score >= 80 ? '#16a34a' : score >= 50 ? '#d97706' : '#dc2626';
+      const scoreLabel = score >= 80 ? 'Good' : score >= 60 ? 'Needs Improvement' : 'Poor';
+      const scoreHtml = score ? `
+        <div class="score-display">
+          <div><span class="score-num" style="color:${scoreColor}">${score}</span><span class="score-total">/100</span></div>
+          <div class="score-label">${scoreLabel}</div>
+        </div>
+        <p style="font-size:13px;color:var(--gray-600);margin-bottom:8px;">Check your inbox for the full PDF report with detailed findings and recommendations.</p>
+      ` : '';
+
+      document.getElementById('status-card').innerHTML = `
+        <div class="status-icon icon-complete" style="margin:0 auto 20px;">✅</div>
+        <div class="status-title">Report Delivered!</div>
+        <div class="status-message">Your full SEO report has been sent to your email.</div>
+        ${scoreHtml}
+        <a href="/" class="btn-home">← Audit Another Site</a>
+      `;
+    }
+
+    if (status === 'failed') {
+      document.getElementById('status-icon').className = 'status-icon icon-failed';
+      document.getElementById('status-icon').textContent = '❌';
+      document.getElementById('status-title').textContent = 'Processing Failed';
+      document.getElementById('status-card').innerHTML = `
+        <div class="status-icon icon-failed" style="margin:0 auto 20px;">❌</div>
+        <div class="status-title">Something Went Wrong</div>
+        <div class="error-box">
+          We encountered an error while processing your audit. You will receive a full refund within 2–3 business days.
+        </div>
+        <p style="font-size:14px;color:var(--gray-600);margin-bottom:16px;">Please contact us and we'll fix this right away.</p>
+        <a href="mailto:support@seoaudit.app?subject=Audit%20Failed&body=Audit%20ID:%20${auditId}" class="btn-home">Contact Support</a>
+        <br>
+        <a href="/" class="btn-home" style="background:var(--gray-600);margin-top:8px;">← Try Again</a>
+      `;
+    }
+  }
+
+  // ── Polling ──
+  let pollCount = 0;
+  const MAX_POLLS = 100; // ~5 minutes at 3s intervals
+  let pollInterval;
+
+  async function pollStatus() {
+    if (!auditId) return;
+    pollCount++;
+
+    if (pollCount > MAX_POLLS) {
+      clearInterval(pollInterval);
+      document.getElementById('status-title').textContent = 'Taking longer than expected...';
+      document.getElementById('status-message').textContent = 'Your report is still processing. Check your email — it will arrive shortly.';
+      return;
+    }
+
+    try {
+      const resp = await fetch(`/api/status/${auditId}`);
+      if (!resp.ok) return; // Don't stop polling on transient errors
+      const data = await resp.json();
+      updateUI(data);
+
+      if (data.status === 'complete' || data.status === 'failed') {
+        clearInterval(pollInterval);
+      }
+    } catch (e) {
+      // Network error — keep polling
+    }
+  }
+
+  if (auditId) {
+    pollStatus(); // Immediate first call
+    pollInterval = setInterval(pollStatus, 3000);
+  }
+</script>
+
+</body>
+</html>

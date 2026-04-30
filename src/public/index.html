@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEO Audit — Get Your Free SEO Score</title>
+  <meta name="description" content="Get a free SEO preview of your website in seconds. Full professional PDF report for $5.">
+  <script src="https://js.stripe.com/v3/" async></script>
+  <style>
+    :root {
+      --navy: #1a1a2e;
+      --blue: #0f3460;
+      --accent: #e94560;
+      --green: #16a34a;
+      --orange: #d97706;
+      --red: #dc2626;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-400: #94a3b8;
+      --gray-600: #475569;
+      --gray-800: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #fff; color: var(--gray-800); line-height: 1.6; }
+
+    /* ── Nav ── */
+    nav { background: var(--navy); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .nav-brand { color: #fff; font-weight: 700; font-size: 16px; letter-spacing: 0.5px; }
+    .nav-brand span { color: var(--accent); }
+
+    /* ── Hero ── */
+    .hero { background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%); color: #fff; padding: 64px 24px 48px; text-align: center; }
+    .hero h1 { font-size: clamp(28px, 5vw, 48px); font-weight: 800; line-height: 1.2; margin-bottom: 16px; }
+    .hero p { font-size: 18px; opacity: 0.85; max-width: 540px; margin: 0 auto 40px; }
+    .hero-badges { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+    .badge { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 20px; font-size: 13px; }
+
+    /* ── Form card ── */
+    .form-card { background: #fff; border-radius: 16px; padding: 32px; max-width: 540px; margin: 0 auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-600); margin-bottom: 6px; }
+    .form-group input { width: 100%; padding: 12px 16px; border: 2px solid var(--gray-200); border-radius: 8px; font-size: 15px; outline: none; transition: border-color 0.2s; }
+    .form-group input:focus { border-color: var(--blue); }
+    .form-group input.error { border-color: var(--red); }
+    .field-error { font-size: 12px; color: var(--red); margin-top: 4px; display: none; }
+    .btn-primary { width: 100%; padding: 14px; background: var(--navy); color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; transition: background 0.2s, transform 0.1s; }
+    .btn-primary:hover { background: var(--blue); }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .form-note { text-align: center; font-size: 12px; color: var(--gray-400); margin-top: 12px; }
+
+    /* ── Loading state ── */
+    .spinner { display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: middle; margin-right: 8px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Demo results ── */
+    #demo-results { display: none; max-width: 720px; margin: 40px auto; padding: 0 24px; }
+    .results-header { text-align: center; margin-bottom: 32px; }
+    .results-header h2 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+    .results-header p { color: var(--gray-600); }
+
+    /* Score gauge */
+    .score-section { display: flex; align-items: center; gap: 32px; background: var(--navy); color: #fff; border-radius: 16px; padding: 28px 32px; margin-bottom: 24px; }
+    .gauge-wrap { flex-shrink: 0; }
+    .gauge-wrap svg { display: block; }
+    .score-info h3 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .score-info p { opacity: 0.8; font-size: 14px; }
+
+    /* Category cards */
+    .categories-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+    @media (max-width: 600px) { .categories-grid { grid-template-columns: 1fr; } .score-section { flex-direction: column; text-align: center; } }
+    .cat-card { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 10px; padding: 16px; }
+    .cat-card.gated { position: relative; overflow: hidden; }
+    .cat-card.gated .cat-body { filter: blur(4px); user-select: none; }
+    .gated-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(248,250,252,0.7); }
+    .lock-icon { font-size: 24px; }
+    .cat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .cat-name { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-600); }
+    .cat-score { font-size: 20px; font-weight: 700; }
+    .cat-bar-bg { height: 5px; background: var(--gray-200); border-radius: 3px; }
+    .cat-bar-fill { height: 5px; border-radius: 3px; transition: width 0.5s ease; }
+    .score-green { color: var(--green); }
+    .score-orange { color: var(--orange); }
+    .score-red { color: var(--red); }
+    .bar-green { background: var(--green); }
+    .bar-orange { background: var(--orange); }
+    .bar-red { background: var(--red); }
+
+    /* Checks list */
+    .checks-list { margin-top: 10px; }
+    .check-item { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; padding: 4px 0; border-bottom: 1px solid var(--gray-100); }
+    .check-item:last-child { border-bottom: none; }
+    .check-status { flex-shrink: 0; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; margin-top: 1px; }
+    .check-status.pass { background: #dcfce7; color: #166534; }
+    .check-status.warn { background: #fef9c3; color: #854d0e; }
+    .check-status.fail { background: #fee2e2; color: #991b1b; }
+    .check-text { flex: 1; color: var(--gray-600); }
+
+    /* Unlock CTA */
+    .unlock-card { background: linear-gradient(135deg, var(--navy), var(--blue)); color: #fff; border-radius: 16px; padding: 32px; text-align: center; margin-bottom: 40px; }
+    .unlock-card h3 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+    .unlock-card p { opacity: 0.85; margin-bottom: 20px; font-size: 15px; }
+    .btn-unlock { background: var(--accent); color: #fff; border: none; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; transition: opacity 0.2s, transform 0.1s; }
+    .btn-unlock:hover { opacity: 0.9; }
+    .btn-unlock:active { transform: scale(0.99); }
+    .btn-unlock:disabled { opacity: 0.6; cursor: not-allowed; }
+    .unlock-note { font-size: 12px; opacity: 0.6; margin-top: 10px; }
+
+    /* ── Features section ── */
+    .features { padding: 64px 24px; background: var(--gray-50); }
+    .features h2 { text-align: center; font-size: 28px; font-weight: 700; margin-bottom: 40px; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; max-width: 800px; margin: 0 auto; }
+    .feature { text-align: center; padding: 24px; }
+    .feature-icon { font-size: 32px; margin-bottom: 12px; }
+    .feature h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .feature p { font-size: 13px; color: var(--gray-600); }
+
+    /* ── Footer ── */
+    footer { background: var(--navy); color: rgba(255,255,255,0.6); text-align: center; padding: 24px; font-size: 12px; }
+    footer a { color: rgba(255,255,255,0.8); text-decoration: none; }
+
+    /* ── Error banner ── */
+    .error-banner { background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 16px; display: none; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">SEO<span>Audit</span></div>
+  <div style="color:rgba(255,255,255,0.6);font-size:13px;">Professional SEO Analysis</div>
+</nav>
+
+<!-- ── Hero ── -->
+<div class="hero">
+  <h1>Get Your Free<br>SEO Score Instantly</h1>
+  <p>Enter your URL for a free preview audit. Get the full professional PDF report for just $5.</p>
+  <div class="hero-badges">
+    <span class="badge">✓ 30+ SEO checks</span>
+    <span class="badge">✓ AI recommendations</span>
+    <span class="badge">✓ PDF report in 2 min</span>
+    <span class="badge">✓ No account required</span>
+  </div>
+
+  <div class="form-card">
+    <div class="error-banner" id="form-error"></div>
+    <form id="demo-form">
+      <div class="form-group">
+        <label for="url-input">Website URL</label>
+        <input type="url" id="url-input" placeholder="https://yoursite.com" required autocomplete="off">
+        <div class="field-error" id="url-error">Please enter a valid URL starting with https://</div>
+      </div>
+      <div class="form-group">
+        <label for="email-input">Your email (for the full report)</label>
+        <input type="email" id="email-input" placeholder="you@example.com" required>
+        <div class="field-error" id="email-error">Please enter a valid email address</div>
+      </div>
+      <button type="submit" class="btn-primary" id="scan-btn">
+        Get Free Preview
+      </button>
+      <p class="form-note">Free preview · $5 for full PDF report · No subscription required</p>
+    </form>
+  </div>
+</div>
+
+<!-- ── Demo Results (hidden until scan) ── -->
+<div id="demo-results">
+  <div class="results-header">
+    <h2>SEO Preview for <span id="results-url"></span></h2>
+    <p>See your full score and unlock the complete analysis</p>
+  </div>
+
+  <!-- Score gauge -->
+  <div class="score-section">
+    <div class="gauge-wrap">
+      <svg width="100" height="100" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="10"/>
+        <circle id="gauge-fill" cx="60" cy="60" r="54" fill="none" stroke-width="10" stroke-linecap="round"
+          style="transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset 0.8s ease;"
+          stroke-dasharray="339.3" stroke-dashoffset="339.3"/>
+        <text id="gauge-score" x="60" y="56" fill="#fff" font-size="26" font-weight="700" dominant-baseline="central" text-anchor="middle">-</text>
+        <text x="60" y="73" fill="rgba(255,255,255,0.6)" font-size="10" dominant-baseline="central" text-anchor="middle">/ 100</text>
+      </svg>
+    </div>
+    <div class="score-info">
+      <h3 id="score-label">Analyzing...</h3>
+      <p id="score-interpretation"></p>
+      <p style="margin-top:8px;font-size:13px;opacity:0.6;">Preview shows Meta &amp; Headings only.<br>Full report includes Performance, Security, Images &amp; Links.</p>
+    </div>
+  </div>
+
+  <!-- Categories grid -->
+  <div class="categories-grid" id="categories-grid"></div>
+
+  <!-- Unlock CTA -->
+  <div class="unlock-card">
+    <h3>Unlock Your Full SEO Report</h3>
+    <p>Get all 30+ checks, AI-powered recommendations, and a professional PDF sent to your inbox.</p>
+    <button class="btn-unlock" id="unlock-btn">Unlock Full Report — $5</button>
+    <p class="unlock-note">One-time payment · Instant PDF delivery · 30-day money-back guarantee</p>
+  </div>
+</div>
+
+<!-- ── Features ── -->
+<div class="features">
+  <h2>What's in the Full Report?</h2>
+  <div class="features-grid">
+    <div class="feature">
+      <div class="feature-icon">🔍</div>
+      <h3>30+ SEO Checks</h3>
+      <p>Meta tags, headings, images, security, broken links, and Core Web Vitals.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🤖</div>
+      <h3>AI Recommendations</h3>
+      <p>Prioritized action items with step-by-step fixes for every issue found.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">📄</div>
+      <h3>Professional PDF</h3>
+      <p>Multi-page branded report delivered to your inbox within 2 minutes.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">⚡</div>
+      <h3>Core Web Vitals</h3>
+      <p>FCP, LCP, CLS analysis aligned with Google's ranking factors.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 SEO Audit · <a href="mailto:support@seoaudit.app">support@seoaudit.app</a></p>
+</footer>
+
+<script>
+  // State
+  let currentUrl = '';
+  let currentEmail = '';
+  let demoData = null;
+  let stripeInstance = null;
+
+  // Initialize Stripe when script loads
+  window.addEventListener('load', () => {
+    const key = document.currentScript?.dataset?.stripeKey;
+    // Stripe publishable key injected at runtime — fallback for dev
+    const pk = window.__STRIPE_PK__ || 'pk_test_placeholder';
+    if (pk && pk !== 'pk_test_placeholder' && window.Stripe) {
+      stripeInstance = Stripe(pk);
+    }
+  });
+
+  // Also try on DOMContentLoaded in case script was already loaded
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!stripeInstance && window.Stripe && window.__STRIPE_PK__) {
+      stripeInstance = Stripe(window.__STRIPE_PK__);
+    }
+  });
+
+  function scoreColor(s) { return s >= 80 ? '#16a34a' : s >= 50 ? '#d97706' : '#dc2626'; }
+  function scoreColorClass(s) { return s >= 80 ? 'score-green' : s >= 50 ? 'score-orange' : 'score-red'; }
+  function barColorClass(s) { return s >= 80 ? 'bar-green' : s >= 50 ? 'bar-orange' : 'bar-red'; }
+  function scoreLabel(s) { return s >= 80 ? 'Good' : s >= 60 ? 'Needs Improvement' : s >= 40 ? 'Poor' : 'Critical'; }
+  function statusSymbol(s) { return s === 'pass' ? '✓' : s === 'warn' ? '!' : '✗'; }
+
+  function setGauge(score) {
+    const circumference = 339.3;
+    const offset = circumference * (1 - score / 100);
+    const fill = document.getElementById('gauge-fill');
+    const label = document.getElementById('gauge-score');
+    fill.style.strokeDashoffset = offset;
+    fill.setAttribute('stroke', scoreColor(score));
+    label.textContent = score;
+  }
+
+  function renderDemoResults(data) {
+    demoData = data;
+    const score = data.previewScore;
+
+    document.getElementById('results-url').textContent = new URL(data.url).hostname;
+    setGauge(score);
+    document.getElementById('score-label').textContent = `Score: ${score}/100 — ${scoreLabel(score)}`;
+    document.getElementById('score-interpretation').textContent =
+      score >= 80 ? 'Your site has strong SEO fundamentals.' :
+      score >= 60 ? 'Some important issues need attention.' :
+      'Multiple critical SEO issues found.';
+
+    // Category cards
+    const categoryDefs = {
+      meta: 'Meta & On-Page',
+      headings: 'Headings & Content',
+      performance: 'Performance',
+      security: 'Security',
+      images: 'Images',
+      links: 'Links',
+    };
+
+    const grid = document.getElementById('categories-grid');
+    grid.innerHTML = '';
+
+    for (const [key, label] of Object.entries(categoryDefs)) {
+      const isGated = data.gated && data.gated.includes(key);
+      const catData = data.categories[key];
+      const catScore = catData ? catData.score : 0;
+
+      const card = document.createElement('div');
+      card.className = 'cat-card' + (isGated ? ' gated' : '');
+
+      let checksHtml = '';
+      if (catData && catData.checks) {
+        checksHtml = `<div class="checks-list">${catData.checks.slice(0, 4).map(c =>
+          `<div class="check-item">
+            <div class="check-status ${c.status}">${statusSymbol(c.status)}</div>
+            <div class="check-text">${c.label}</div>
+          </div>`
+        ).join('')}</div>`;
+      }
+
+      card.innerHTML = `
+        <div class="cat-header">
+          <span class="cat-name">${label}</span>
+          <span class="cat-score ${isGated ? '' : scoreColorClass(catScore)}">${isGated ? '?' : catScore}</span>
+        </div>
+        <div class="cat-bar-bg">
+          <div class="cat-bar-fill ${isGated ? 'bar-orange' : barColorClass(catScore)}" style="width:${isGated ? 50 : catScore}%"></div>
+        </div>
+        <div class="cat-body">${isGated ? `<div class="checks-list">${[1,2,3].map(() => '<div class="check-item"><div class="check-status warn">!</div><div class="check-text">Locked — unlock full report</div></div>').join('')}</div>` : checksHtml}</div>
+        ${isGated ? '<div class="gated-overlay"><span class="lock-icon">🔒</span></div>' : ''}
+      `;
+      grid.appendChild(card);
+    }
+
+    document.getElementById('demo-results').style.display = 'block';
+    document.getElementById('demo-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('unlock-btn').textContent = `Unlock Full Report — $5 (Score: ${score}/100)`;
+  }
+
+  // ── Form submit (demo scan) ──
+  document.getElementById('demo-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const urlVal = document.getElementById('url-input').value.trim();
+    const emailVal = document.getElementById('email-input').value.trim();
+
+    // Validate
+    let valid = true;
+    if (!urlVal || !/^https?:\/\/.+/.test(urlVal)) {
+      document.getElementById('url-error').style.display = 'block';
+      document.getElementById('url-input').classList.add('error');
+      valid = false;
+    } else {
+      document.getElementById('url-error').style.display = 'none';
+      document.getElementById('url-input').classList.remove('error');
+    }
+    if (!emailVal || !emailVal.includes('@')) {
+      document.getElementById('email-error').style.display = 'block';
+      document.getElementById('email-input').classList.add('error');
+      valid = false;
+    } else {
+      document.getElementById('email-error').style.display = 'none';
+      document.getElementById('email-input').classList.remove('error');
+    }
+    if (!valid) return;
+
+    currentUrl = urlVal;
+    currentEmail = emailVal;
+
+    const btn = document.getElementById('scan-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Scanning...';
+    document.getElementById('form-error').style.display = 'none';
+
+    try {
+      const resp = await fetch('/api/demo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: currentUrl }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Scan failed');
+      renderDemoResults({ ...data, url: currentUrl });
+    } catch (err) {
+      const errEl = document.getElementById('form-error');
+      errEl.textContent = err.message || 'Failed to scan site. Please try again.';
+      errEl.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Get Free Preview';
+    }
+  });
+
+  // ── Unlock button (Stripe checkout) ──
+  document.getElementById('unlock-btn').addEventListener('click', async () => {
+    const btn = document.getElementById('unlock-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Preparing checkout...';
+
+    try {
+      const resp = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: currentUrl, email: currentEmail }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Checkout failed');
+
+      // Store auditId before redirect so success page has it
+      sessionStorage.setItem('auditId', data.auditId);
+
+      if (stripeInstance && data.sessionId) {
+        await stripeInstance.redirectToCheckout({ sessionId: data.sessionId });
+      } else {
+        // Fallback: direct redirect (Stripe.js might not be loaded in dev)
+        window.location.href = `/success.html?id=${data.auditId}`;
+      }
+    } catch (err) {
+      alert('Checkout error: ' + (err.message || 'Please try again.'));
+      btn.disabled = false;
+      btn.textContent = `Unlock Full Report — $5`;
+    }
+  });
+</script>
+
+<!-- Inject Stripe publishable key from server (set via window.__STRIPE_PK__) -->
+<script>
+  window.__STRIPE_PK__ = '{{STRIPE_PK}}';
+  if (window.__STRIPE_PK__ && window.__STRIPE_PK__ !== '{{STRIPE_PK}}' && window.Stripe) {
+    window.stripeInstance = Stripe(window.__STRIPE_PK__);
+  }
+</script>
+</body>
+</html>
