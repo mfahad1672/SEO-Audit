@@ -14,11 +14,12 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", 'https://js.stripe.com', "'unsafe-inline'"],
+      scriptSrc: ["'self'", 'https://js.stripe.com', 'https://cdn.tailwindcss.com', "'unsafe-inline'"],
       frameSrc: ['https://js.stripe.com'],
       connectSrc: ["'self'", 'https://api.stripe.com'],
       imgSrc: ["'self'", 'data:'],
-      styleSrc: ["'self'", "'unsafe-inline'"],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com'],
     },
   },
 }));
