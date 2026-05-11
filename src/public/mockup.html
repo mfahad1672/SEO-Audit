@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEO Audit Pro — Dashboard Mockup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            primary:  '#2563EB',
+            success:  '#10B981',
+            warning:  '#F59E0B',
+            danger:   '#EF4444',
+            neutral:  '#6B7280',
+          },
+          boxShadow: {
+            'elev-1': '0 1px 2px rgba(0,0,0,0.05)',
+            'elev-2': '0 4px 6px rgba(0,0,0,0.07)',
+            'elev-3': '0 10px 15px rgba(0,0,0,0.10)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* ── Score Ring animation ── */
+    .ring-track { stroke: #E5E7EB; }
+    .dark .ring-track { stroke: #334155; }
+    .ring-fill {
+      stroke-linecap: round;
+      transform: rotate(-90deg);
+      transform-origin: 60px 60px;
+      transition: stroke-dashoffset 2s ease-in-out, stroke 0.3s;
+    }
+
+    /* ── Shimmer skeleton ── */
+    @keyframes shimmer {
+      0%   { background-position: -400px 0; }
+      100% { background-position:  400px 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #F3F4F6 25%, #E5E7EB 50%, #F3F4F6 75%);
+      background-size: 400px 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 4px;
+    }
+    .dark .skeleton {
+      background: linear-gradient(90deg, #1E293B 25%, #334155 50%, #1E293B 75%);
+      background-size: 400px 100%;
+    }
+
+    /* ── Progress bar pulse ── */
+    @keyframes pulse-bar { 0%,100%{opacity:1} 50%{opacity:.65} }
+    .progress-pulse { animation: pulse-bar 1.5s ease-in-out infinite; }
+
+    /* ── Tab underline ── */
+    .tab-btn { position: relative; }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 2px;
+      background: #2563EB;
+      border-radius: 2px 2px 0 0;
+    }
+
+    /* ── Fade transition for tab panels ── */
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ── Modal backdrop ── */
+    #modal-backdrop { display: none; }
+    #modal-backdrop.show { display: flex; }
+
+    /* ── Toast slide-in ── */
+    @keyframes slideUp { from{transform:translateY(100%);opacity:0} to{transform:translateY(0);opacity:1} }
+    .toast { animation: slideUp 0.3s ease; }
+
+    /* ── SERP preview tab toggle ── */
+    .serp-panel { display: none; }
+    .serp-panel.active { display: block; }
+
+    /* ── Scrollable tab bar on mobile ── */
+    .tab-bar { overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    /* ── Focus ring ── */
+    :focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
+  </style>
+</head>
+<body class="font-sans bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 transition-colors duration-200 min-h-screen">
+
+<!-- ════════════════════════════════════════════
+     SKIP LINK (accessibility)
+════════════════════════════════════════════ -->
+<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 bg-primary text-white px-3 py-1 rounded text-sm z-50">
+  Skip to main content
+</a>
+
+<!-- ════════════════════════════════════════════
+     HEADER
+════════════════════════════════════════════ -->
+<header class="sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-700 shadow-elev-1">
+  <div class="max-w-screen-xl mx-auto px-8 h-14 flex items-center justify-between">
+
+    <!-- Logo -->
+    <div class="flex items-center gap-2">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect width="28" height="28" rx="6" fill="#2563EB"/>
+        <path d="M8 20 L14 8 L20 20 M10.5 15.5 H17.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="font-bold text-lg tracking-tight text-gray-900 dark:text-white">SEO Audit <span class="text-primary">Pro</span></span>
+    </div>
+
+    <!-- Nav actions -->
+    <div class="flex items-center gap-3">
+      <!-- Settings -->
+      <button onclick="openSettings()" aria-label="Settings"
+        class="p-2 rounded-md text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+
+      <!-- Avatar -->
+      <button aria-label="User account"
+        class="w-8 h-8 rounded-full bg-primary text-white text-sm font-semibold flex items-center justify-center hover:opacity-90 transition-opacity">
+        JD
+      </button>
+
+      <!-- Dark mode toggle -->
+      <button id="dark-toggle" onclick="toggleDark()" aria-label="Toggle dark mode"
+        class="p-2 rounded-md text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
+        <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════════
+     MAIN
+════════════════════════════════════════════ -->
+<main id="main-content" class="max-w-screen-xl mx-auto px-4 sm:px-8 py-8 space-y-8">
+
+  <!-- ── Audit Form ── -->
+  <section aria-label="Audit form" class="bg-white dark:bg-slate-800 rounded-xl shadow-elev-2 p-6 border border-gray-100 dark:border-slate-700">
+    <h1 class="text-2xl font-bold mb-1 text-gray-900 dark:text-white">Audit a Website</h1>
+    <p class="text-sm text-gray-500 dark:text-slate-400 mb-5">Enter a URL to run a full SEO analysis</p>
+
+    <div class="flex flex-col sm:flex-row gap-3">
+      <div class="flex-1">
+        <label for="url-field" class="block text-xs font-medium text-gray-600 dark:text-slate-300 mb-1">Website URL</label>
+        <input id="url-field" type="url" value="https://example.com"
+          class="w-full px-4 py-3 border-2 border-gray-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg text-sm focus:border-primary focus:ring-0 transition-colors"
+          placeholder="https://yoursite.com" aria-describedby="url-hint" />
+        <p id="url-hint" class="text-xs text-gray-400 mt-1">Must start with https://</p>
+      </div>
+      <div>
+        <label for="company-field" class="block text-xs font-medium text-gray-600 dark:text-slate-300 mb-1">Company Name <span class="font-normal text-gray-400">(optional)</span></label>
+        <input id="company-field" type="text" value="Acme Corp"
+          class="w-full px-4 py-3 border-2 border-gray-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg text-sm focus:border-primary transition-colors"
+          placeholder="My Agency" />
+      </div>
+      <div class="flex items-end">
+        <button onclick="runAudit()"
+          class="px-6 py-3 bg-primary text-white font-semibold text-sm rounded-lg hover:bg-blue-700 active:scale-[0.98] transition-all shadow-elev-1 whitespace-nowrap">
+          Run Audit
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress bar (visible during scan) -->
+    <div id="progress-section" class="mt-5 hidden">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-medium text-gray-600 dark:text-slate-300">Processing...</span>
+        <span id="progress-pct" class="text-xs text-primary font-semibold">50%</span>
+      </div>
+      <div class="h-2 bg-gray-100 dark:bg-slate-700 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-primary rounded-full progress-pulse transition-all duration-700" style="width:50%"></div>
+      </div>
+      <p id="progress-label" class="text-xs text-gray-400 dark:text-slate-500 mt-1">Crawling HTML structure...</p>
+    </div>
+  </section>
+
+  <!-- ── Score Rings ── -->
+  <section aria-label="Score overview" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Overall -->
+    <div class="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl p-6 shadow-elev-1 flex flex-col items-center text-center">
+      <span class="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500 mb-3">Overall</span>
+      <svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Overall score: 92">
+        <circle class="ring-track" cx="60" cy="60" r="50" fill="none" stroke-width="10"/>
+        <circle class="ring-fill" cx="60" cy="60" r="50" fill="none" stroke-width="10"
+          stroke="#10B981" stroke-dasharray="314.16"
+          stroke-dashoffset="25.1" /><!-- 92% → offset = 314.16*(1-0.92) -->
+        <text x="60" y="56" fill="currentColor" font-size="24" font-weight="700" dominant-baseline="central" text-anchor="middle" class="dark:fill-white">92</text>
+        <text x="60" y="73" fill="#6B7280" font-size="10" dominant-baseline="central" text-anchor="middle">/ 100</text>
+      </svg>
+      <span class="mt-2 text-xs font-medium text-success">Excellent</span>
+    </div>
+
+    <!-- On-Page -->
+    <div class="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl p-6 shadow-elev-1 flex flex-col items-center text-center">
+      <span class="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500 mb-3">On-Page</span>
+      <svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="On-Page score: 85">
+        <circle class="ring-track" cx="60" cy="60" r="50" fill="none" stroke-width="10"/>
+        <circle class="ring-fill" cx="60" cy="60" r="50" fill="none" stroke-width="10"
+          stroke="#F59E0B" stroke-dasharray="314.16"
+          stroke-dashoffset="47.1" />
+        <text x="60" y="56" fill="currentColor" font-size="24" font-weight="700" dominant-baseline="central" text-anchor="middle" class="dark:fill-white">85</text>
+        <text x="60" y="73" fill="#6B7280" font-size="10" dominant-baseline="central" text-anchor="middle">/ 100</text>
+      </svg>
+      <span class="mt-2 text-xs font-medium text-warning">Good</span>
+    </div>
+
+    <!-- Technical -->
+    <div class="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl p-6 shadow-elev-1 flex flex-col items-center text-center">
+      <span class="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500 mb-3">Technical</span>
+      <svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Technical score: 88">
+        <circle class="ring-track" cx="60" cy="60" r="50" fill="none" stroke-width="10"/>
+        <circle class="ring-fill" cx="60" cy="60" r="50" fill="none" stroke-width="10"
+          stroke="#10B981" stroke-dasharray="314.16"
+          stroke-dashoffset="37.7" />
+        <text x="60" y="56" fill="currentColor" font-size="24" font-weight="700" dominant-baseline="central" text-anchor="middle" class="dark:fill-white">88</text>
+        <text x="60" y="73" fill="#6B7280" font-size="10" dominant-baseline="central" text-anchor="middle">/ 100</text>
+      </svg>
+      <span class="mt-2 text-xs font-medium text-success">Good</span>
+    </div>
+
+    <!-- Performance -->
+    <div class="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl p-6 shadow-elev-1 flex flex-col items-center text-center">
+      <span class="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500 mb-3">Performance</span>
+      <svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Performance score: 78">
+        <circle class="ring-track" cx="60" cy="60" r="50" fill="none" stroke-width="10"/>
+        <circle class="ring-fill" cx="60" cy="60" r="50" fill="none" stroke-width="10"
+          stroke="#F59E0B" stroke-dasharray="314.16"
+          stroke-dashoffset="69.1" />
+        <text x="60" y="56" fill="currentColor" font-size="24" font-weight="700" dominant-baseline="central" text-anchor="middle" class="dark:fill-white">78</text>
+        <text x="60" y="73" fill="#6B7280" font-size="10" dominant-baseline="central" text-anchor="middle">/ 100</text>
+      </svg>
+      <span class="mt-2 text-xs font-medium text-warning">Needs Work</span>
+    </div>
+  </section>
+
+  <!-- ── Tabs ── -->
+  <section class="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl shadow-elev-1 overflow-hidden">
+
+    <!-- Tab bar -->
+    <div class="tab-bar border-b border-gray-200 dark:border-slate-700 px-6">
+      <div class="flex gap-0" role="tablist" aria-label="Audit sections">
+        <button role="tab" aria-selected="true"  aria-controls="tab-overview"     id="btn-overview"     onclick="switchTab('overview')"     class="tab-btn active px-4 py-3 text-sm font-medium text-primary  whitespace-nowrap transition-colors">Overview</button>
+        <button role="tab" aria-selected="false" aria-controls="tab-technical"    id="btn-technical"    onclick="switchTab('technical')"    class="tab-btn        px-4 py-3 text-sm font-medium text-gray-500 dark:text-slate-400 whitespace-nowrap hover:text-gray-700 dark:hover:text-slate-200 transition-colors">Technical</button>
+        <button role="tab" aria-selected="false" aria-controls="tab-keywords"     id="btn-keywords"     onclick="switchTab('keywords')"     class="tab-btn        px-4 py-3 text-sm font-medium text-gray-500 dark:text-slate-400 whitespace-nowrap hover:text-gray-700 dark:hover:text-slate-200 transition-colors">Keywords</button>
+        <button role="tab" aria-selected="false" aria-controls="tab-performance"  id="btn-performance"  onclick="switchTab('performance')"  class="tab-btn        px-4 py-3 text-sm font-medium text-gray-500 dark:text-slate-400 whitespace-nowrap hover:text-gray-700 dark:hover:text-slate-200 transition-colors">Performance</button>
+        <button role="tab" aria-selected="false" aria-controls="tab-ai"           id="btn-ai"           onclick="switchTab('ai')"           class="tab-btn        px-4 py-3 text-sm font-medium text-gray-500 dark:text-slate-400 whitespace-nowrap hover:text-gray-700 dark:hover:text-slate-200 transition-colors">AI Insights</button>
+      </div>
+    </div>
+
+    <!-- ── Tab 1: Overview ── -->
+    <div id="tab-overview" role="tabpanel" aria-labelledby="btn-overview" class="tab-panel active p-6 space-y-6">
+
+      <!-- Summary row -->
+      <div class="flex flex-wrap gap-4 text-sm">
+        <div class="flex items-center gap-2">
+          <span class="text-gray-400 dark:text-slate-500 font-medium">URL</span>
+          <a href="#" class="text-primary hover:underline font-medium">https://example.com</a>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-gray-400 dark:text-slate-500 font-medium">Scanned</span>
+          <span class="text-gray-700 dark:text-slate-300">May 11, 2026 · 09:42 AM</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-gray-400 dark:text-slate-500 font-medium">Scan Time</span>
+          <span class="text-gray-700 dark:text-slate-300">3.8 s</span>
+        </div>
+      </div>
+
+      <!-- Issue summary + status badges -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Issues found -->
+        <div class="bg-red-50 dark:bg-red-950/30 border border-red-100 dark:border-red-900/40 rounded-lg p-4 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/50 flex items-center justify-center text-danger font-bold text-lg">5</div>
+          <div>
+            <p class="font-semibold text-sm text-gray-800 dark:text-slate-200">Issues Found</p>
+            <p class="text-xs text-gray-500 dark:text-slate-400">Require attention</p>
+          </div>
+        </div>
+        <!-- Passing -->
+        <div class="bg-green-50 dark:bg-green-950/30 border border-green-100 dark:border-green-900/40 rounded-lg p-4 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/50 flex items-center justify-center text-success font-bold text-lg">24</div>
+          <div>
+            <p class="font-semibold text-sm text-gray-800 dark:text-slate-200">Passing Checks</p>
+            <p class="text-xs text-gray-500 dark:text-slate-400">All good</p>
+          </div>
+        </div>
+        <!-- Status badges -->
+        <div class="bg-gray-50 dark:bg-slate-700/40 border border-gray-100 dark:border-slate-600 rounded-lg p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-600 dark:text-slate-300 font-medium">Mobile Friendly</span>
+            <span class="bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400 px-2 py-0.5 rounded-full font-semibold">Pass</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-600 dark:text-slate-300 font-medium">HTTPS</span>
+            <span class="bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400 px-2 py-0.5 rounded-full font-semibold">Pass</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-600 dark:text-slate-300 font-medium">Robots.txt</span>
+            <span class="bg-yellow-100 dark:bg-yellow-900/50 text-yellow-700 dark:text-yellow-400 px-2 py-0.5 rounded-full font-semibold">Warning</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Issue list -->
+      <div class="space-y-3">
+        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Issues by Severity</h2>
+
+        <!-- Critical -->
+        <details open class="border border-red-200 dark:border-red-900/40 rounded-lg overflow-hidden">
+          <summary class="flex items-center gap-2 px-4 py-3 bg-red-50 dark:bg-red-950/30 cursor-pointer select-none">
+            <span class="w-2 h-2 rounded-full bg-danger"></span>
+            <span class="text-sm font-semibold text-danger">Critical</span>
+            <span class="ml-auto bg-danger text-white text-xs font-bold px-2 py-0.5 rounded-full">2</span>
+          </summary>
+          <ul class="divide-y divide-gray-100 dark:divide-slate-700">
+            <li class="px-4 py-3 text-sm flex items-start gap-3">
+              <svg class="w-4 h-4 text-danger mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-4.75a.75.75 0 001.5 0V8.75a.75.75 0 00-1.5 0v4.5zm.75-6.5a.75.75 0 100-1.5.75.75 0 000 1.5z" clip-rule="evenodd"/></svg>
+              <div>
+                <p class="font-medium text-gray-800 dark:text-slate-200">Title tag is missing the target keyword</p>
+                <p class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Add your primary keyword to the &lt;title&gt; tag within the first 60 characters.</p>
+              </div>
+            </li>
+            <li class="px-4 py-3 text-sm flex items-start gap-3">
+              <svg class="w-4 h-4 text-danger mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-4.75a.75.75 0 001.5 0V8.75a.75.75 0 00-1.5 0v4.5zm.75-6.5a.75.75 0 100-1.5.75.75 0 000 1.5z" clip-rule="evenodd"/></svg>
+              <div>
+                <p class="font-medium text-gray-800 dark:text-slate-200">Meta description too short (42 chars)</p>
+                <p class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Expand to 150–160 characters including your CTA and primary keyword.</p>
+              </div>
+            </li>
+          </ul>
+        </details>
+
+        <!-- Warning -->
+        <details open class="border border-yellow-200 dark:border-yellow-900/40 rounded-lg overflow-hidden">
+          <summary class="flex items-center gap-2 px-4 py-3 bg-yellow-50 dark:bg-yellow-950/20 cursor-pointer select-none">
+            <span class="w-2 h-2 rounded-full bg-warning"></span>
+            <span class="text-sm font-semibold text-warning">Warning</span>
+            <span class="ml-auto bg-warning text-white text-xs font-bold px-2 py-0.5 rounded-full">3</span>
+          </summary>
+          <ul class="divide-y divide-gray-100 dark:divide-slate-700">
+            <li class="px-4 py-3 text-sm flex items-start gap-3">
+              <svg class="w-4 h-4 text-warning mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+              <div>
+                <p class="font-medium text-gray-800 dark:text-slate-200">5 images missing alt text</p>
+                <p class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Add descriptive alt attributes to all images for accessibility and SEO.</p>
+              </div>
+            </li>
+            <li class="px-4 py-3 text-sm flex items-start gap-3">
+              <svg class="w-4 h-4 text-warning mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+              <div>
+                <p class="font-medium text-gray-800 dark:text-slate-200">No canonical tag found</p>
+                <p class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Add &lt;link rel="canonical"&gt; to avoid duplicate content penalties.</p>
+              </div>
+            </li>
+            <li class="px-4 py-3 text-sm flex items-start gap-3">
+              <svg class="w-4 h-4 text-warning mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+              <div>
+                <p class="font-medium text-gray-800 dark:text-slate-200">H1 tag appears more than once</p>
+                <p class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Only one &lt;h1&gt; per page is recommended by Google.</p>
+              </div>
+            </li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- SERP Preview -->
+      <div>
+        <h2 class="text-base font-semibold text-gray-900 dark:text-white mb-3">SERP Preview</h2>
+        <!-- Toggle buttons -->
+        <div class="flex gap-2 mb-3">
+          <button onclick="serpTab('desktop')" id="serp-btn-desktop"
+            class="px-3 py-1 text-xs font-medium bg-primary text-white rounded-full transition-colors">
+            Desktop
+          </button>
+          <button onclick="serpTab('mobile')" id="serp-btn-mobile"
+            class="px-3 py-1 text-xs font-medium bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300 rounded-full hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors">
+            Mobile
+          </button>
+        </div>
+
+        <!-- Desktop preview -->
+        <div id="serp-desktop" class="serp-panel active border border-gray-200 dark:border-slate-600 rounded-lg p-4 bg-white dark:bg-slate-900">
+          <div class="max-w-xl">
+            <p class="text-[#1558d6] dark:text-blue-400 text-lg font-medium leading-tight hover:underline cursor-pointer">Example Site — Home | Professional Services</p>
+            <p class="text-[#006621] dark:text-green-500 text-sm mt-0.5">https://example.com <span class="text-gray-400 dark:text-slate-500">›</span></p>
+            <p class="text-sm text-gray-700 dark:text-slate-300 mt-1 leading-snug">Welcome to Example Site — your go-to source for professional services. We help businesses grow with data-driven strategies.</p>
+          </div>
+        </div>
+
+        <!-- Mobile preview -->
+        <div id="serp-mobile" class="serp-panel">
+          <div class="max-w-xs mx-auto border border-gray-200 dark:border-slate-600 rounded-xl p-4 bg-white dark:bg-slate-900 shadow-elev-1">
+            <div class="flex items-center gap-2 mb-2">
+              <div class="w-5 h-5 rounded bg-gray-200 dark:bg-slate-600"></div>
+              <span class="text-xs text-gray-500 dark:text-slate-400">example.com</span>
+            </div>
+            <p class="text-[#1558d6] dark:text-blue-400 text-base font-medium leading-tight">Example Site — Home | Professional Services</p>
+            <p class="text-xs text-gray-700 dark:text-slate-300 mt-1 leading-snug">Welcome to Example Site — your go-to source for professional services...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tab 2: Technical ── -->
+    <div id="tab-technical" role="tabpanel" aria-labelledby="btn-technical" class="tab-panel p-6 space-y-5">
+      <h2 class="text-base font-semibold text-gray-900 dark:text-white">Technical SEO Checks</h2>
+
+      <!-- Category: Meta Tags -->
+      <div>
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500 mb-2">Meta Tags</h3>
+        <div class="border border-gray-100 dark:border-slate-700 rounded-lg overflow-hidden divide-y divide-gray-100 dark:divide-slate-700">
+          <div class="flex items-start gap-3 px-4 py-3">
+            <span class="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-green-100 dark:bg-green-900/50 flex items-center justify-center text-xs text-success font-bold">✓</span>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-gray-800 dark:text-slate-200">Title tag present</p>
+              <p class="text-xs text-gray-500 dark:text-slate-400">Length: 58 chars. Within optimal range.</p>
+            </div>
+            <span class="text-xs bg-green-100 dark:bg-green-900/40 text-success px-2 py-0.5 rounded-full font-semibold">Pass</span>
+          </div>
+          <div class="flex items-start gap-3 px-4 py-3">
+            <span class="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-red-100 dark:bg-red-900/50 flex items-center justify-center text-xs text-danger font-bold">✗</span>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-gray-800 dark:text-slate-200">Meta description too short</p>
+              <p class="text-xs text-gray-500 dark:text-slate-400">Current: 42 chars. Recommended: 150–160 chars.</p>
+            </div>
+            <span class="text-xs bg-red-100 dark:bg-red-900/40 text-danger px-2 py-0.5 rounded-full font-semibold">Fail</span>
+          </div>
+          <div class="flex items-start gap-3 px-4 py-3">
+            <span class="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-green-100 dark:bg-green-900/50 flex items-center justify-center text-xs text-success font-bold">✓</span>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-gray-800 dark:text-slate-200">Viewport meta tag set</p>
+              <p class="text-xs text-gray-500 dark:text-slate-400">Mobile-responsive viewport configured correctly.</p>
+            </div>
+            <span class="text-xs bg-green-100 dark:bg-green-900/40 text-success px-2 py-0.5 rounded-full font-semibold">Pass</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category: HTTPS & Security -->
+      <div>
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500 mb-2">HTTPS & Security</h3>
+        <div class="border border-gray-100 dark:border-slate-700 rounded-lg overflow-hidden divide-y divide-gray-100 dark:divide-slate-700">
+          <div class="flex items-start gap-3 px-4 py-3">
+            <span class="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-green-100 dark:bg-green-900/50 flex items-center justify-center text-xs text-success font-bold">✓</span>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-gray-800 dark:text-slate-200">HTTPS enabled</p>
+              <p class="text-xs text-gray-500 dark:text-slate-400">SSL certificate valid. Expires Dec 12, 2026.</p>
+            </div>
+            <span class="text-xs bg-green-100 dark:bg-green-900/40 text-success px-2 py-0.5 rounded-full font-semibold">Pass</span>
+          </div>
+          <div class="flex items-start gap-3 px-4 py-3">
+            <span class="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-yellow-100 dark:bg-yellow-900/50 flex items-center justify-center text-xs text-warning font-bold">!</span>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-gray-800 dark:text-slate-200">Robots.txt has unusual rules</p>
+              <p class="text-xs text-gray-500 dark:text-slate-400">Review disallowed paths to ensure important pages are crawlable.</p>
+            </div>
+            <span class="text-xs bg-yellow-100 dark:bg-yellow-900/40 text-warning px-2 py-0.5 rounded-full font-semibold">Warn</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category: Open Graph -->
+      <div>
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500 mb-2">Open Graph & Social</h3>
+        <div class="border border-gray-100 dark:border-slate-700 rounded-lg overflow-hidden divide-y divide-gray-100 dark:divide-slate-700">
+          <div class="flex items-start gap-3 px-4 py-3">
+            <span class="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-green-100 dark:bg-green-900/50 flex items-center justify-center text-xs text-success font-bold">✓</span>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-gray-800 dark:text-slate-200">og:title present</p>
+              <p class="text-xs text-gray-500 dark:text-slate-400">"Example Site — Home"</p>
+            </div>
+            <span class="text-xs bg-green-100 dark:bg-green-900/40 text-success px-2 py-0.5 rounded-full font-semibold">Pass</span>
+          </div>
+          <div class="flex items-start gap-3 px-4 py-3">
+            <span class="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-red-100 dark:bg-red-900/50 flex items-center justify-center text-xs text-danger font-bold">✗</span>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-gray-800 dark:text-slate-200">Twitter card meta missing</p>
+              <p class="text-xs text-gray-500 dark:text-slate-400">Add twitter:card, twitter:title, and twitter:image tags.</p>
+            </div>
+            <span class="text-xs bg-red-100 dark:bg-red-900/40 text-danger px-2 py-0.5 rounded-full font-semibold">Fail</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tab 3: Keywords ── -->
+    <div id="tab-keywords" role="tabpanel" aria-labelledby="btn-keywords" class="tab-panel p-6 space-y-6">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Keyword Density Analysis</h2>
+        <span class="text-xs text-gray-400 dark:text-slate-500">Word count: 1,240</span>
+      </div>
+
+      <!-- Alert: keyword stuffing -->
+      <div class="flex items-start gap-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/40 rounded-lg px-4 py-3" role="alert">
+        <svg class="w-4 h-4 text-danger mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-4.75a.75.75 0 001.5 0V8.75a.75.75 0 00-1.5 0v4.5zm.75-6.5a.75.75 0 100-1.5.75.75 0 000 1.5z" clip-rule="evenodd"/></svg>
+        <p class="text-sm text-red-700 dark:text-red-400"><strong>Keyword Stuffing Alert:</strong> "services" appears with 5.1% density. Recommended max is 4%.</p>
+      </div>
+
+      <!-- Keywords table -->
+      <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-slate-700">
+        <table class="w-full text-sm" aria-label="Keyword density table">
+          <thead class="bg-gray-50 dark:bg-slate-700/50 text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">
+            <tr>
+              <th class="px-4 py-3 text-left font-semibold">#</th>
+              <th class="px-4 py-3 text-left font-semibold cursor-pointer hover:text-gray-700 dark:hover:text-slate-200">Keyword ↕</th>
+              <th class="px-4 py-3 text-right font-semibold cursor-pointer hover:text-gray-700 dark:hover:text-slate-200">Count ↕</th>
+              <th class="px-4 py-3 text-right font-semibold cursor-pointer hover:text-gray-700 dark:hover:text-slate-200">Density ↕</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100 dark:divide-slate-700">
+            <tr class="hover:bg-gray-50 dark:hover:bg-slate-700/30">
+              <td class="px-4 py-2.5 text-gray-400 dark:text-slate-500">1</td>
+              <td class="px-4 py-2.5 font-medium text-gray-800 dark:text-slate-200">services</td>
+              <td class="px-4 py-2.5 text-right text-gray-700 dark:text-slate-300">63</td>
+              <td class="px-4 py-2.5 text-right"><span class="bg-red-100 dark:bg-red-900/40 text-danger px-2 py-0.5 rounded-full font-semibold text-xs">5.1%</span></td>
+            </tr>
+            <tr class="hover:bg-gray-50 dark:hover:bg-slate-700/30">
+              <td class="px-4 py-2.5 text-gray-400 dark:text-slate-500">2</td>
+              <td class="px-4 py-2.5 font-medium text-gray-800 dark:text-slate-200">business</td>
+              <td class="px-4 py-2.5 text-right text-gray-700 dark:text-slate-300">38</td>
+              <td class="px-4 py-2.5 text-right"><span class="bg-yellow-100 dark:bg-yellow-900/40 text-warning px-2 py-0.5 rounded-full font-semibold text-xs">3.1%</span></td>
+            </tr>
+            <tr class="hover:bg-gray-50 dark:hover:bg-slate-700/30">
+              <td class="px-4 py-2.5 text-gray-400 dark:text-slate-500">3</td>
+              <td class="px-4 py-2.5 font-medium text-gray-800 dark:text-slate-200">growth</td>
+              <td class="px-4 py-2.5 text-right text-gray-700 dark:text-slate-300">27</td>
+              <td class="px-4 py-2.5 text-right"><span class="bg-green-100 dark:bg-green-900/40 text-success px-2 py-0.5 rounded-full font-semibold text-xs">2.2%</span></td>
+            </tr>
+            <tr class="hover:bg-gray-50 dark:hover:bg-slate-700/30">
+              <td class="px-4 py-2.5 text-gray-400 dark:text-slate-500">4</td>
+              <td class="px-4 py-2.5 font-medium text-gray-800 dark:text-slate-200">strategy</td>
+              <td class="px-4 py-2.5 text-right text-gray-700 dark:text-slate-300">19</td>
+              <td class="px-4 py-2.5 text-right"><span class="bg-green-100 dark:bg-green-900/40 text-success px-2 py-0.5 rounded-full font-semibold text-xs">1.5%</span></td>
+            </tr>
+            <tr class="hover:bg-gray-50 dark:hover:bg-slate-700/30">
+              <td class="px-4 py-2.5 text-gray-400 dark:text-slate-500">5</td>
+              <td class="px-4 py-2.5 font-medium text-gray-800 dark:text-slate-200">professional</td>
+              <td class="px-4 py-2.5 text-right text-gray-700 dark:text-slate-300">14</td>
+              <td class="px-4 py-2.5 text-right"><span class="bg-green-100 dark:bg-green-900/40 text-success px-2 py-0.5 rounded-full font-semibold text-xs">1.1%</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Bigrams -->
+      <div>
+        <h3 class="text-sm font-semibold text-gray-800 dark:text-slate-200 mb-2">Top Bigrams (2-word phrases)</h3>
+        <div class="flex flex-wrap gap-2">
+          <span class="bg-blue-50 dark:bg-blue-900/30 text-primary text-xs font-medium px-3 py-1 rounded-full border border-blue-100 dark:border-blue-900/50">business growth <span class="opacity-60">×18</span></span>
+          <span class="bg-blue-50 dark:bg-blue-900/30 text-primary text-xs font-medium px-3 py-1 rounded-full border border-blue-100 dark:border-blue-900/50">professional services <span class="opacity-60">×14</span></span>
+          <span class="bg-blue-50 dark:bg-blue-900/30 text-primary text-xs font-medium px-3 py-1 rounded-full border border-blue-100 dark:border-blue-900/50">data driven <span class="opacity-60">×11</span></span>
+          <span class="bg-blue-50 dark:bg-blue-900/30 text-primary text-xs font-medium px-3 py-1 rounded-full border border-blue-100 dark:border-blue-900/50">growth strategy <span class="opacity-60">×9</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tab 4: Performance ── -->
+    <div id="tab-performance" role="tabpanel" aria-labelledby="btn-performance" class="tab-panel p-6 space-y-6">
+      <h2 class="text-base font-semibold text-gray-900 dark:text-white">Core Web Vitals</h2>
+
+      <!-- CWV cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- LCP -->
+        <div class="bg-green-50 dark:bg-green-950/20 border border-green-100 dark:border-green-900/40 rounded-xl p-4 text-center">
+          <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500 mb-1">LCP</p>
+          <p class="text-2xl font-bold text-success">1.8s</p>
+          <p class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Good (&lt; 2.5s)</p>
+          <div class="mt-2 h-1.5 bg-green-200 dark:bg-green-900/50 rounded-full overflow-hidden">
+            <div class="h-full bg-success rounded-full" style="width:72%"></div>
+          </div>
+        </div>
+
+        <!-- FID -->
+        <div class="bg-green-50 dark:bg-green-950/20 border border-green-100 dark:border-green-900/40 rounded-xl p-4 text-center">
+          <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500 mb-1">FID</p>
+          <p class="text-2xl font-bold text-success">48ms</p>
+          <p class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Good (&lt; 100ms)</p>
+          <div class="mt-2 h-1.5 bg-green-200 dark:bg-green-900/50 rounded-full overflow-hidden">
+            <div class="h-full bg-success rounded-full" style="width:52%"></div>
+          </div>
+        </div>
+
+        <!-- CLS -->
+        <div class="bg-yellow-50 dark:bg-yellow-950/20 border border-yellow-100 dark:border-yellow-900/40 rounded-xl p-4 text-center">
+          <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500 mb-1">CLS</p>
+          <p class="text-2xl font-bold text-warning">0.12</p>
+          <p class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Needs Work (&lt; 0.1)</p>
+          <div class="mt-2 h-1.5 bg-yellow-200 dark:bg-yellow-900/50 rounded-full overflow-hidden">
+            <div class="h-full bg-warning rounded-full" style="width:60%"></div>
+          </div>
+        </div>
+
+        <!-- Speed Index -->
+        <div class="bg-yellow-50 dark:bg-yellow-950/20 border border-yellow-100 dark:border-yellow-900/40 rounded-xl p-4 text-center">
+          <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500 mb-1">Speed Index</p>
+          <p class="text-2xl font-bold text-warning">3.2s</p>
+          <p class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Moderate (&lt; 3.4s)</p>
+          <div class="mt-2 h-1.5 bg-yellow-200 dark:bg-yellow-900/50 rounded-full overflow-hidden">
+            <div class="h-full bg-warning rounded-full" style="width:65%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PageSpeed breakdown -->
+      <div>
+        <h3 class="text-sm font-semibold text-gray-800 dark:text-slate-200 mb-3">PageSpeed Breakdown</h3>
+        <div class="space-y-3">
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-medium text-gray-600 dark:text-slate-400 w-28">Performance</span>
+            <div class="flex-1 h-2 bg-gray-100 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div class="h-full bg-warning rounded-full" style="width:78%"></div>
+            </div>
+            <span class="text-sm font-semibold text-warning w-8 text-right">78</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-medium text-gray-600 dark:text-slate-400 w-28">Accessibility</span>
+            <div class="flex-1 h-2 bg-gray-100 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div class="h-full bg-success rounded-full" style="width:94%"></div>
+            </div>
+            <span class="text-sm font-semibold text-success w-8 text-right">94</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-medium text-gray-600 dark:text-slate-400 w-28">Best Practices</span>
+            <div class="flex-1 h-2 bg-gray-100 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div class="h-full bg-success rounded-full" style="width:91%"></div>
+            </div>
+            <span class="text-sm font-semibold text-success w-8 text-right">91</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-medium text-gray-600 dark:text-slate-400 w-28">SEO</span>
+            <div class="flex-1 h-2 bg-gray-100 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div class="h-full bg-success rounded-full" style="width:88%"></div>
+            </div>
+            <span class="text-sm font-semibold text-success w-8 text-right">88</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optimization opportunities -->
+      <div>
+        <h3 class="text-sm font-semibold text-gray-800 dark:text-slate-200 mb-2">Optimization Opportunities</h3>
+        <ul class="space-y-2 text-sm">
+          <li class="flex items-start gap-2 text-gray-700 dark:text-slate-300">
+            <span class="text-warning mt-0.5">→</span>
+            Compress images (estimated savings: 420 KB)
+          </li>
+          <li class="flex items-start gap-2 text-gray-700 dark:text-slate-300">
+            <span class="text-warning mt-0.5">→</span>
+            Eliminate render-blocking resources (2 scripts)
+          </li>
+          <li class="flex items-start gap-2 text-gray-700 dark:text-slate-300">
+            <span class="text-warning mt-0.5">→</span>
+            Enable text compression (Brotli/Gzip)
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ── Tab 5: AI Insights ── -->
+    <div id="tab-ai" role="tabpanel" aria-labelledby="btn-ai" class="tab-panel p-6 space-y-6">
+      <div class="flex items-center gap-2">
+        <span class="text-lg">🤖</span>
+        <h2 class="text-base font-semibold text-gray-900 dark:text-white">AI-Powered Insights <span class="text-xs font-normal text-gray-400 dark:text-slate-500 ml-1">(Claude)</span></h2>
+      </div>
+
+      <!-- Critical fixes -->
+      <div>
+        <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500 mb-3">Top 3 Critical Fixes</h3>
+        <div class="space-y-4">
+
+          <!-- Fix 1 -->
+          <div class="border border-gray-100 dark:border-slate-700 rounded-xl overflow-hidden">
+            <div class="flex items-center gap-3 px-4 py-3 bg-red-50 dark:bg-red-950/20 border-b border-gray-100 dark:border-slate-700">
+              <span class="w-6 h-6 rounded-full bg-danger text-white text-xs font-bold flex items-center justify-center flex-shrink-0">1</span>
+              <p class="text-sm font-semibold text-gray-800 dark:text-slate-200">Optimize Your Meta Description</p>
+              <span class="ml-auto text-xs bg-red-100 dark:bg-red-900/40 text-danger px-2 py-0.5 rounded-full font-semibold">+8 pts</span>
+            </div>
+            <div class="px-4 py-3 space-y-2 text-sm text-gray-700 dark:text-slate-300">
+              <p><strong class="text-gray-900 dark:text-white">Why it matters:</strong> Your current meta description is only 42 characters — well below Google's recommended 150–160 characters. This reduces click-through rates in search results.</p>
+              <p><strong class="text-gray-900 dark:text-white">Recommended fix:</strong> Expand the description to include your primary keyword ("professional services"), a value proposition, and a soft CTA like "Learn more".</p>
+              <p><strong class="text-gray-900 dark:text-white">Estimated impact:</strong> Up to 15–20% improvement in organic CTR.</p>
+            </div>
+          </div>
+
+          <!-- Fix 2 -->
+          <div class="border border-gray-100 dark:border-slate-700 rounded-xl overflow-hidden">
+            <div class="flex items-center gap-3 px-4 py-3 bg-yellow-50 dark:bg-yellow-950/20 border-b border-gray-100 dark:border-slate-700">
+              <span class="w-6 h-6 rounded-full bg-warning text-white text-xs font-bold flex items-center justify-center flex-shrink-0">2</span>
+              <p class="text-sm font-semibold text-gray-800 dark:text-slate-200">Reduce Keyword Density for "services"</p>
+              <span class="ml-auto text-xs bg-yellow-100 dark:bg-yellow-900/40 text-warning px-2 py-0.5 rounded-full font-semibold">+5 pts</span>
+            </div>
+            <div class="px-4 py-3 space-y-2 text-sm text-gray-700 dark:text-slate-300">
+              <p><strong class="text-gray-900 dark:text-white">Why it matters:</strong> "Services" appears 63 times (5.1% density), which may trigger Google's keyword stuffing filter and result in ranking penalties.</p>
+              <p><strong class="text-gray-900 dark:text-white">Recommended fix:</strong> Replace repeated uses with synonyms: "solutions," "offerings," "expertise." Target a 2–3% density.</p>
+            </div>
+          </div>
+
+          <!-- Fix 3 -->
+          <div class="border border-gray-100 dark:border-slate-700 rounded-xl overflow-hidden">
+            <div class="flex items-center gap-3 px-4 py-3 bg-yellow-50 dark:bg-yellow-950/20 border-b border-gray-100 dark:border-slate-700">
+              <span class="w-6 h-6 rounded-full bg-warning text-white text-xs font-bold flex items-center justify-center flex-shrink-0">3</span>
+              <p class="text-sm font-semibold text-gray-800 dark:text-slate-200">Add Alt Text to 5 Images</p>
+              <span class="ml-auto text-xs bg-yellow-100 dark:bg-yellow-900/40 text-warning px-2 py-0.5 rounded-full font-semibold">+4 pts</span>
+            </div>
+            <div class="px-4 py-3 space-y-2 text-sm text-gray-700 dark:text-slate-300">
+              <p><strong class="text-gray-900 dark:text-white">Why it matters:</strong> Missing alt text harms accessibility (WCAG failure) and prevents Google Image Search indexing, missing a significant traffic channel.</p>
+              <p><strong class="text-gray-900 dark:text-white">Recommended fix:</strong> Add descriptive alt attributes. Example: alt="Business growth strategy consultation — professional services".</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content Quality -->
+      <div class="bg-gray-50 dark:bg-slate-700/30 border border-gray-100 dark:border-slate-700 rounded-xl p-5 space-y-3">
+        <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Content Quality Assessment</h3>
+        <div class="grid sm:grid-cols-3 gap-4 text-sm">
+          <div>
+            <p class="text-xs font-semibold text-success mb-1 uppercase tracking-wide">Strengths</p>
+            <ul class="space-y-1 text-gray-700 dark:text-slate-300 text-xs">
+              <li>✓ Strong heading hierarchy</li>
+              <li>✓ Good internal linking structure</li>
+              <li>✓ Content length adequate (1,240 words)</li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-warning mb-1 uppercase tracking-wide">Gaps</p>
+            <ul class="space-y-1 text-gray-700 dark:text-slate-300 text-xs">
+              <li>⚠ No FAQ schema markup</li>
+              <li>⚠ Few external authority links</li>
+              <li>⚠ No video content detected</li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-primary mb-1 uppercase tracking-wide">Recommendations</p>
+            <ul class="space-y-1 text-gray-700 dark:text-slate-300 text-xs">
+              <li>→ Add FAQ section with schema</li>
+              <li>→ Link to 2–3 authoritative sources</li>
+              <li>→ Include an explainer video</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next steps -->
+      <div>
+        <h3 class="text-sm font-semibold text-gray-800 dark:text-slate-200 mb-2">Next Steps</h3>
+        <ol class="list-decimal list-inside space-y-1.5 text-sm text-gray-700 dark:text-slate-300">
+          <li>Fix meta description — highest ROI, quick win (15 min)</li>
+          <li>Add alt text to all 5 images (30 min)</li>
+          <li>Replace keyword over-use with synonyms (1 hr)</li>
+          <li>Add canonical tag to prevent duplicate content (5 min)</li>
+          <li>Add Twitter Card meta tags for social sharing (15 min)</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Export PDF button ── -->
+  <div class="flex justify-center pb-4">
+    <button onclick="showToast('PDF report is being generated and will be emailed to you shortly.')"
+      class="flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-slate-100 text-white dark:text-gray-900 font-semibold text-sm rounded-lg hover:bg-gray-700 dark:hover:bg-white active:scale-[0.98] transition-all shadow-elev-2">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export PDF Report
+    </button>
+  </div>
+
+</main>
+
+<!-- ════════════════════════════════════════════
+     SETTINGS MODAL
+════════════════════════════════════════════ -->
+<div id="modal-backdrop" class="fixed inset-0 z-50 items-center justify-center bg-black/40 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Settings">
+  <div class="bg-white dark:bg-slate-800 rounded-xl shadow-elev-3 w-full max-w-lg mx-4 overflow-hidden">
+    <!-- Modal header -->
+    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-slate-700">
+      <h2 class="text-base font-semibold text-gray-900 dark:text-white">Settings</h2>
+      <button onclick="closeSettings()" aria-label="Close settings"
+        class="p-1 rounded-md text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="p-6 space-y-5 overflow-y-auto max-h-[70vh]">
+
+      <!-- Profile -->
+      <fieldset class="space-y-3">
+        <legend class="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500">Profile</legend>
+        <div>
+          <label for="s-name" class="block text-xs font-medium text-gray-600 dark:text-slate-300 mb-1">Name</label>
+          <input id="s-name" type="text" value="John Doe" class="w-full px-3 py-2 border border-gray-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg text-sm focus:border-primary" />
+        </div>
+        <div>
+          <label for="s-email" class="block text-xs font-medium text-gray-600 dark:text-slate-300 mb-1">Email</label>
+          <input id="s-email" type="email" value="john@example.com" class="w-full px-3 py-2 border border-gray-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg text-sm focus:border-primary" />
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-medium text-gray-600 dark:text-slate-300">Provider</span>
+          <span class="bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-slate-300 text-xs font-semibold px-2 py-0.5 rounded-full">Google</span>
+        </div>
+      </fieldset>
+
+      <!-- Company -->
+      <fieldset class="space-y-3">
+        <legend class="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500">Company Details</legend>
+        <div>
+          <label for="s-company" class="block text-xs font-medium text-gray-600 dark:text-slate-300 mb-1">Company Name</label>
+          <input id="s-company" type="text" value="Acme Corp" class="w-full px-3 py-2 border border-gray-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg text-sm focus:border-primary" />
+        </div>
+        <div>
+          <label for="s-analyst" class="block text-xs font-medium text-gray-600 dark:text-slate-300 mb-1">Default Analyst Name</label>
+          <input id="s-analyst" type="text" value="John Doe" class="w-full px-3 py-2 border border-gray-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg text-sm focus:border-primary" />
+        </div>
+      </fieldset>
+
+      <!-- Preferences -->
+      <fieldset class="space-y-3">
+        <legend class="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500">Preferences</legend>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-sm text-gray-700 dark:text-slate-300">Dark Mode</span>
+          <div class="relative">
+            <input type="checkbox" id="pref-dark" class="sr-only peer" onchange="toggleDark()" />
+            <div class="w-10 h-5 bg-gray-200 dark:bg-primary rounded-full peer-checked:bg-primary transition-colors"></div>
+            <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-5 shadow"></div>
+          </div>
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-sm text-gray-700 dark:text-slate-300">Email Notifications</span>
+          <div class="relative">
+            <input type="checkbox" id="pref-email" class="sr-only peer" checked />
+            <div class="w-10 h-5 bg-gray-200 dark:bg-slate-600 rounded-full peer-checked:bg-primary transition-colors"></div>
+            <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-5 shadow"></div>
+          </div>
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-sm text-gray-700 dark:text-slate-300">Advanced Stats</span>
+          <div class="relative">
+            <input type="checkbox" id="pref-advanced" class="sr-only peer" />
+            <div class="w-10 h-5 bg-gray-200 dark:bg-slate-600 rounded-full peer-checked:bg-primary transition-colors"></div>
+            <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-5 shadow"></div>
+          </div>
+        </label>
+      </fieldset>
+
+      <!-- Danger zone -->
+      <fieldset class="border border-red-200 dark:border-red-900/40 rounded-lg p-4 space-y-2">
+        <legend class="text-xs font-semibold uppercase tracking-wide text-danger px-1">Danger Zone</legend>
+        <p class="text-xs text-gray-500 dark:text-slate-400">Permanently delete your account and all associated data.</p>
+        <button class="text-sm font-semibold text-danger border border-danger px-3 py-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors">
+          Delete Account
+        </button>
+      </fieldset>
+    </div>
+
+    <!-- Modal footer -->
+    <div class="flex justify-end gap-3 px-6 py-4 border-t border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/50">
+      <button onclick="closeSettings()" class="px-4 py-2 text-sm font-medium text-gray-600 dark:text-slate-300 border border-gray-200 dark:border-slate-600 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors">Cancel</button>
+      <button onclick="closeSettings(); showToast('Settings saved successfully.')" class="px-4 py-2 text-sm font-semibold bg-primary text-white rounded-lg hover:bg-blue-700 transition-colors">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     TOAST
+════════════════════════════════════════════ -->
+<div id="toast" class="toast fixed bottom-6 left-1/2 -translate-x-1/2 hidden z-50">
+  <div class="flex items-center gap-3 bg-gray-900 dark:bg-slate-100 text-white dark:text-gray-900 px-5 py-3 rounded-xl shadow-elev-3 text-sm font-medium max-w-sm">
+    <svg class="w-4 h-4 text-success flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    <span id="toast-msg"></span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════════ -->
+<script>
+  // ── Dark mode ──
+  function applyDark(on) {
+    document.documentElement.classList.toggle('dark', on);
+    document.getElementById('icon-moon').classList.toggle('hidden', on);
+    document.getElementById('icon-sun').classList.toggle('hidden', !on);
+    const prefDark = document.getElementById('pref-dark');
+    if (prefDark) prefDark.checked = on;
+    localStorage.setItem('dark', on ? '1' : '0');
+  }
+
+  function toggleDark() {
+    applyDark(!document.documentElement.classList.contains('dark'));
+  }
+
+  // Init on load
+  (function() {
+    const saved = localStorage.getItem('dark');
+    const sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyDark(saved !== null ? saved === '1' : sysDark);
+  })();
+
+  // ── Tab switching ──
+  const TAB_IDS = ['overview', 'technical', 'keywords', 'performance', 'ai'];
+
+  function switchTab(id) {
+    TAB_IDS.forEach(t => {
+      const panel = document.getElementById('tab-' + t);
+      const btn   = document.getElementById('btn-' + t);
+      const isActive = t === id;
+      panel.classList.toggle('active', isActive);
+      btn.classList.toggle('active', isActive);
+      btn.classList.toggle('text-primary', isActive);
+      btn.classList.toggle('text-gray-500', !isActive);
+      btn.classList.toggle('dark:text-slate-400', !isActive);
+      btn.setAttribute('aria-selected', isActive);
+    });
+  }
+
+  // ── SERP preview tabs ──
+  function serpTab(id) {
+    ['desktop', 'mobile'].forEach(s => {
+      document.getElementById('serp-' + s).classList.toggle('active', s === id);
+      const btn = document.getElementById('serp-btn-' + s);
+      btn.classList.toggle('bg-primary', s === id);
+      btn.classList.toggle('text-white', s === id);
+      btn.classList.toggle('bg-gray-100', s !== id);
+      btn.classList.toggle('dark:bg-slate-700', s !== id);
+      btn.classList.toggle('text-gray-600', s !== id);
+      btn.classList.toggle('dark:text-slate-300', s !== id);
+    });
+  }
+
+  // ── Settings modal ──
+  function openSettings()  { document.getElementById('modal-backdrop').classList.add('show');    document.body.style.overflow = 'hidden'; }
+  function closeSettings() { document.getElementById('modal-backdrop').classList.remove('show'); document.body.style.overflow = ''; }
+
+  document.getElementById('modal-backdrop').addEventListener('click', function(e) {
+    if (e.target === this) closeSettings();
+  });
+
+  // ── Toast ──
+  let toastTimer;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 5000);
+  }
+
+  // ── Simulate audit progress ──
+  function runAudit() {
+    const sec = document.getElementById('progress-section');
+    const bar = document.getElementById('progress-bar');
+    const pct = document.getElementById('progress-pct');
+    const lbl = document.getElementById('progress-label');
+    const steps = [
+      [15, 'Fetching page HTML...'],
+      [30, 'Parsing meta tags...'],
+      [50, 'Crawling internal links...'],
+      [65, 'Analyzing keyword density...'],
+      [80, 'Running Core Web Vitals check...'],
+      [95, 'Generating AI recommendations...'],
+      [100, 'Complete!'],
+    ];
+    sec.classList.remove('hidden');
+    let i = 0;
+    const run = () => {
+      if (i >= steps.length) {
+        setTimeout(() => sec.classList.add('hidden'), 600);
+        showToast('Audit complete for example.com');
+        return;
+      }
+      const [p, text] = steps[i++];
+      bar.style.width = p + '%';
+      pct.textContent = p + '%';
+      lbl.textContent = text;
+      setTimeout(run, 600);
+    };
+    run();
+  }
+
+  // ── Animate score rings on load ──
+  document.addEventListener('DOMContentLoaded', () => {
+    // Rings start at full offset (hidden) and animate to final values
+    document.querySelectorAll('.ring-fill').forEach(circle => {
+      const final = circle.style.strokeDashoffset;
+      circle.style.strokeDashoffset = circle.getAttribute('stroke-dasharray');
+      setTimeout(() => { circle.style.strokeDashoffset = final; }, 200);
+    });
+  });
+</script>
+
+</body>
+</html>
